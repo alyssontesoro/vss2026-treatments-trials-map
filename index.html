@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 2026 Sjögren's Treatments &amp; Trials Map — A Guided Tour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Calmer, muted palette (Wabi-Sabi-leaning): warm off-white paper, softened ink,
+     lifted navy — lower glare for dry-eye / photosensitive readers, all text held at WCAG AA. */
+  --purple:#4b3762; --purple-light:#715293; --lavender:#d6bcfa; --lavender-soft:#efe9f7;
+  --dark:#100d2e; --light:#f4f1ea; --accent:#757bbd; --white:#fff;
+  --ink:#3a3442; --ink-soft:#5f596a; --line:#e4ded3;
+  --font-h:'Playfair Display',Georgia,serif;
+  --font-b:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#1a1330;font-family:var(--font-b);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* ---------- Deck scaffold ---------- */
+.deck{position:fixed;inset:0;overflow:hidden}
+.slide{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  /* 16:9 letterbox: each slide is a 1280x720 stage scaled to fit */
+}
+.slide.active{display:flex}
+.stage{
+  position:absolute;top:50%;left:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--scale,1));
+  overflow:hidden;
+}
+.surface{position:absolute;inset:0;display:flex;flex-direction:column;padding:64px 76px;overflow:hidden}
+
+/* surfaces */
+.s-dark{background:radial-gradient(120% 120% at 78% 8%, #1a163f 0%, var(--dark) 60%);color:#fff}
+.s-light{background:var(--light);color:var(--ink)}
+.s-soft{background:linear-gradient(160deg,#fbfaff 0%, var(--lavender-soft) 100%);color:var(--ink)}
+.s-plum{background:linear-gradient(150deg,var(--purple) 0%, var(--purple-light) 100%);color:#fff}
+
+/* generated illustrative figure backgrounds (Nano Banana / gemini-3-pro-image, VSS palette) */
+.surface.fig{background-size:cover;background-position:center}
+.surface.fig::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(6,6,46,.86) 0%,rgba(6,6,46,.66) 42%,rgba(6,6,46,.9) 100%)}
+.surface.fig.scrim-strong::before{background:rgba(6,6,46,.7)}
+/* left-weighted scrim: keeps text column legible while letting the figure breathe on the right */
+.surface.fig.scrim-left::before{background:linear-gradient(90deg,rgba(6,6,46,.93) 0%,rgba(6,6,46,.82) 42%,rgba(6,6,46,.5) 100%)}
+
+/* signature: faint topographic contour map texture */
+.contours{position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5;z-index:0}
+.surface > *:not(.contours):not(.foot):not(.cmark):not(.fig-overlay){position:relative;z-index:1}
+
+/* ---------- Typography ---------- */
+.kicker{font-weight:500;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.s-dark .kicker,.s-plum .kicker{color:var(--lavender)}
+h1.title{font-family:var(--font-h);font-style:italic;font-weight:400;font-size:58px;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+h2.head{font-family:var(--font-h);font-style:italic;font-weight:400;font-size:42px;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.s-dark h2.head,.s-dark h1.title{color:rgba(255,255,255,.94)}
+h3.sub{font-family:var(--font-h);font-style:italic;font-weight:400;font-size:27px;line-height:1.2;text-wrap:balance}
+.lead{font-size:21px;line-height:1.55;font-weight:400;color:var(--ink-soft);max-width:60ch;text-wrap:pretty}
+.s-dark .lead,.s-plum .lead{color:rgba(255,255,255,.78)}
+.body{font-size:17px;line-height:1.6;color:var(--ink-soft)}
+.s-dark .body{color:rgba(255,255,255,.72)}
+strong,.em{font-weight:600;color:var(--purple)}
+.s-dark strong,.s-plum strong,.s-dark .em,.s-plum .em{color:var(--lavender);font-weight:600}
+.eyebrow-row{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.eyebrow-row .rule{height:1px;width:46px;background:var(--accent);opacity:.6}
+
+/* section number chip */
+.secnum{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--purple-light)}
+.s-dark .secnum,.s-plum .secnum{color:var(--lavender)}
+.secnum .dot{width:7px;height:7px;border-radius:50%;background:var(--lavender)}
+
+/* ---------- Reusable bits ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.grid2.tight{gap:32px}
+.flex-col{display:flex;flex-direction:column}
+.center{justify-content:center}
+.spacer{flex:1}
+.foot{position:absolute;left:76px;right:76px;bottom:30px;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);opacity:.85;z-index:2}
+.s-dark .foot,.s-plum .foot{color:rgba(255,255,255,.55)}
+.foot .pg{font-variant-numeric:tabular-nums}
+
+/* ---------- Real VSS logo ---------- */
+/* corner mark — the real VSS ribbon mark, top-right on every content slide */
+.cmark{position:absolute;top:30px;right:34px;width:34px;height:34px;z-index:2;opacity:.92}
+.cmark svg{width:100%;height:100%;display:block}
+.s-light .cmark,.s-soft .cmark{color:var(--purple)}
+.s-dark .cmark,.s-plum .cmark{color:#fff;opacity:.72}
+/* footer brand lockup = real mark + CSS wordmark (kept tiny; full lockup reserved for title) */
+.flock{display:flex;align-items:center;gap:9px}
+.flock svg{width:16px;height:16px;display:block}
+.s-light .flock,.s-soft .flock{color:var(--purple)}
+.s-dark .flock,.s-plum .flock{color:#fff}
+.flock .wm{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+/* full stacked lockup — title + section dividers */
+.lockup-stacked{width:300px;height:auto;display:block}
+.lockup-stacked svg{width:100%;height:auto;display:block}
+.divider-lockup{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
+.divider-lockup .dmark{width:64px;height:64px}
+.divider-lockup .dmark svg{width:100%;height:100%;color:var(--lavender)}
+.divider-lockup .dwm{font-family:var(--font-h);font-style:italic;font-size:22px;color:#fff}
+
+/* ---------- Entrance motion (design-system anim grammar, reduced-motion safe) ---------- */
+.anim{opacity:0;transform:translateY(14px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+.slide.active .anim{opacity:1;transform:none}
+.slide.active .anim.d1{transition-delay:.06s}
+.slide.active .anim.d2{transition-delay:.14s}
+.slide.active .anim.d3{transition-delay:.22s}
+.slide.active .anim.d4{transition-delay:.30s}
+.slide.active .anim.d5{transition-delay:.38s}
+@media (prefers-reduced-motion:reduce){.anim{opacity:1!important;transform:none!important;transition:none!important}}
+
+/* pills + chips */
+.pillrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.pill{font-size:13px;font-weight:600;padding:7px 15px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);background:#fff;white-space:nowrap}
+.s-dark .pill{background:rgba(255,255,255,.05);border-color:rgba(214,188,250,.28);color:rgba(255,255,255,.82)}
+.pill.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+.s-dark .pill.on{background:var(--lavender);color:var(--dark);border-color:var(--lavender)}
+
+/* phase tag */
+.ptag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:6px}
+.p2{background:#ece7f8;color:var(--purple-light)}
+.p3{background:var(--lavender);color:var(--purple)}
+.p3win{background:var(--purple);color:#fff}
+.papp{background:#e7eaf6;color:var(--accent)}
+.pneg{background:#efece9;color:#8a8580}
+
+/* cards */
+.cards{display:grid;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.s-dark .card{background:rgba(255,255,255,.045);border-color:rgba(214,188,250,.2)}
+.card h4{font-family:var(--font-b);font-weight:600;font-size:17px;color:var(--purple);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.s-dark .card h4{color:var(--lavender)}
+.card p{font-size:14.5px;line-height:1.5;color:var(--ink-soft)}
+.s-dark .card p{color:rgba(255,255,255,.7)}
+
+/* list with markers */
+ul.clean{list-style:none;display:flex;flex-direction:column;gap:14px}
+ul.clean li{display:flex;gap:14px;font-size:16.5px;line-height:1.5;color:var(--ink-soft)}
+.s-dark ul.clean li{color:rgba(255,255,255,.76)}
+ul.clean li .mk{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--lavender);margin-top:8px}
+
+/* disclaimer band */
+.disc{border-left:3px solid var(--accent);padding:18px 22px;background:rgba(117,123,189,.07);border-radius:0 12px 12px 0;font-size:15px;line-height:1.55;color:var(--ink-soft)}
+.s-dark .disc{background:rgba(214,188,250,.08);color:rgba(255,255,255,.78)}
+
+/* ---------- Progress + nav ---------- */
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--lavender);z-index:50;transition:width .35s ease}
+.nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;z-index:50;
+  background:rgba(6,6,46,.55);backdrop-filter:blur(8px);padding:8px 16px;border-radius:999px;border:1px solid rgba(214,188,250,.25)}
+.nav button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.nav button:hover{background:rgba(214,188,250,.25)}
+.nav button:focus-visible{outline:2px solid var(--lavender);outline-offset:2px}
+.nav .count{color:#fff;font-size:13px;font-weight:600;letter-spacing:.08em;min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{position:fixed;bottom:20px;right:20px;z-index:50;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+
+/* ---------- SVG diagram helpers ---------- */
+.diagram{width:100%;height:auto}
+.dlabel{font-family:var(--font-b);font-weight:600;font-size:13px;fill:var(--purple)}
+.dlabel.lt{fill:#fff}
+.dsub{font-family:var(--font-b);font-weight:400;font-size:11px;fill:var(--ink-soft)}
+.dsub.lt{fill:rgba(255,255,255,.7)}
+
+/* neighborhoods map */
+.nb{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff}
+
+/* ---------- Generated scientific figures (Nano Banana, embedded as content) ---------- */
+.figimg{display:block;width:100%;height:auto;border-radius:16px}
+.figframe{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 8px 30px rgba(6,6,46,.10)}
+.s-dark .figframe,.s-plum .figframe{border-color:rgba(214,188,250,.14);background:transparent;box-shadow:0 12px 44px rgba(0,0,0,.45)}
+/* overlay labels positioned on top of a figure (e.g. the trail's empty pills) */
+.fig-overlay{position:absolute;inset:0;z-index:1;pointer-events:none}
+.fig-overlay .olabel{position:absolute;font-family:var(--font-b);font-weight:600;font-size:13px;line-height:1.2;color:#fff;
+  background:rgba(6,6,46,.78);border:1px solid rgba(214,188,250,.45);border-radius:9px;padding:6px 11px;white-space:nowrap;
+  transform:translate(-50%,-50%);backdrop-filter:blur(2px)}
+.fig-overlay .olabel.flag{background:var(--lavender);color:var(--dark);border-color:var(--lavender);font-weight:600}
+.fig-overlay .ohead{position:absolute;font-family:var(--font-b);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lavender);transform:translateX(-50%)}
+
+/* opaque content card variants for higher AA contrast over figure backgrounds */
+.card.solid{background:#fff;border-color:var(--line)}
+.s-dark .card.solid,.s-plum .card.solid{background:rgba(20,16,46,.90);border-color:rgba(214,188,250,.34);backdrop-filter:blur(4px)}
+.s-dark .card.solid h4,.s-plum .card.solid h4{color:var(--lavender)}
+.s-dark .card.solid p,.s-plum .card.solid p{color:rgba(255,255,255,.86)}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:#fff}
+  .deck{position:static;overflow:visible}
+  .nav,.hint,.progress{display:none!important}
+  .slide{display:block!important;position:relative;page-break-after:always;break-after:page;height:auto}
+  .stage{position:relative;top:auto;left:auto;transform:none;width:1280px;height:720px;margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .progress{transition:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="vss-mark" viewBox="0 0 2076 2097">
+<path d="M1031.86 22.982C1032.51 22.9609 1033.18 22.9292 1033.84 22.9186C1088.05 22.05 1150.44 29.0428 1203.7 38.3776C1415.31 75.4642 1597.84 172.081 1749.69 323.67C1934.96 508.633 2052.25 782.661 2052.1 1044.97C2051.57 1318.36 1942.63 1580.37 1749.14 1773.55C1712.04 1810.59 1668.25 1846.16 1625.78 1876.71C1456.74 1998.36 1254.91 2073.65 1045.37 2073.41C788.978 2073.96 538.95 1961.63 352.271 1788.99C152.573 1605.59 34.2995 1350.12 23.6728 1079.21C22.1839 1039.7 23.7856 1009.48 27.0658 970.474C47.6066 738.469 144.734 519.881 303.158 349.121C461.845 176.497 675.675 64.4753 907.955 32.2782C947.15 26.861 992.382 24.4417 1031.86 22.982ZM113.064 905.163C126.536 905.146 141.85 908.818 155.119 911.575C236.958 928.572 323.243 981.966 382.074 1041.42C475.738 1136.06 541.778 1271.7 584.886 1396.96C592.711 1419.69 598.852 1444.28 605.514 1467.39C607.9 1475.67 611.402 1494.48 613.957 1501.01C616.602 1512.72 620.542 1543.71 626.238 1551.16C635.077 1528.21 647.235 1502.69 657.623 1480.1C684.691 1421.83 713.174 1364.25 743.047 1307.38C808.115 1182.09 875.911 1058.25 946.387 935.922C951.951 926.488 957.821 917.136 963.166 907.592L966.819 902.49C954.982 891.368 943.426 879.819 931.897 868.373C810.867 748.207 667.126 625.414 664.655 441.228C665.183 412.637 661.716 383.823 665.833 355.242C677.667 273.078 725.143 199.797 785.792 144.711C799.68 132.098 814.446 119.902 828.917 107.95C801.033 112.761 770.194 122.003 743.128 130.4C549.569 190.454 379.579 323.619 263.325 488.467C193.282 587.188 141.789 697.828 111.364 814.98C103.446 846.005 99.5423 871.085 93.5819 901.488C99.2644 903.617 106.866 904.308 113.064 905.163ZM1067.76 718.685C1072.91 714.207 1078.39 704.115 1081.75 698.172C1138.29 598.082 1234.99 456.877 1235.59 339.424C1232.96 330.467 1230.63 318.444 1228.29 308.977C1217.43 279.374 1206.22 256.764 1183.84 234.366C1078.34 128.866 885.85 167.69 827.052 304.169C815.899 330.056 812.003 349.455 807.665 376.554C808.113 393.029 812.887 405.726 818.252 421.232C848.452 508.506 926.396 586.136 992.711 648.87C1017.52 672.37 1042.53 695.643 1067.76 718.685ZM117.048 1068.6C107.707 1065.93 92.5995 1061.4 83.314 1061.48C85.6192 1119.21 87.4086 1165.57 97.7712 1222.83C135.437 1422.69 235.614 1605.45 383.858 1744.71C450.794 1806.38 517.183 1857.03 597.623 1900.44C604.6 1904.21 624.865 1916.03 631.112 1916.45C632.874 1912.9 619.658 1893.32 617.429 1888.07C609.31 1868.93 557.424 1776.35 558.119 1760.56C552.421 1740.54 540.91 1708.68 533.93 1688.4C522.829 1655.69 511.281 1623.2 499.433 1590.76C486.518 1555.39 474.178 1514.76 459.076 1480.64C401.615 1334.78 317.535 1179.45 178.915 1096.33C159.634 1084.77 138.053 1076.4 117.048 1068.6ZM1753.47 1696.23C1759.74 1688.84 1765.97 1681.43 1772.15 1673.99C1804.92 1634.3 1837.53 1585.1 1862.92 1540.53C1949.88 1391.26 1995.98 1221.72 1996.59 1048.98C1996.32 987.982 1990.39 926.46 1978.21 866.647C1932.97 642.962 1812.4 441.546 1636.59 295.999C1532.8 210.317 1411.59 148.282 1281.37 114.212C1271.55 111.631 1226.43 100.397 1218.03 101.224L1217.36 102.195C1219.82 105.502 1246.23 124.863 1251.8 129.485C1276.99 150.276 1299.25 174.379 1317.99 201.135C1374.66 283.306 1389.01 370.156 1370.43 466.923C1369.08 473.933 1367.97 481.16 1366.68 488.212C1366.81 496.814 1363.24 511.772 1361.29 520.592C1347.38 583.756 1323.14 640.783 1293.19 697.678C1296.72 706.094 1308.05 725.744 1313.31 733.618C1343.81 783.486 1377.42 831.391 1413.92 877.052C1453.11 926.206 1494.81 971.852 1535.21 1020.82C1634.26 1140.89 1734.59 1276.19 1766.7 1431.75C1774.82 1471.09 1775.05 1515.37 1773.97 1554.96C1774.35 1579.87 1772.44 1604.76 1768.29 1629.33C1767.54 1633.67 1764.46 1646.06 1764.17 1649.81C1763.54 1657.87 1751.64 1691.82 1753.47 1696.23ZM1518.71 1546.9C1520.38 1584.33 1515.96 1616.37 1509.05 1652.13C1487.56 1763.27 1438.25 1869.48 1352.67 1945.69C1345.48 1952.08 1317.08 1974.22 1314.1 1979.77C1322.77 1976.1 1332.2 1973.2 1341.09 1970.11C1394.44 1951.6 1445.59 1927.78 1494.88 1900.26C1510.94 1891.29 1529.75 1881.68 1544.58 1870.65C1561.15 1858.24 1575.86 1843.53 1588.3 1826.97C1643.08 1753.4 1660.48 1618.43 1652.97 1528.69C1652.08 1518.04 1649.28 1500.92 1647.63 1489.87C1603.17 1245.84 1428.64 1078.67 1287.4 887.879C1278.01 875.191 1264.78 855.505 1258.02 841.348C1248.72 826.879 1241.04 807.539 1235.14 791.373C1222.56 807.706 1211.59 829.326 1198.6 845.98C1313.25 962.873 1414.9 1088.93 1471.94 1244.03C1503.63 1330.21 1522.59 1412.24 1519.43 1503.96C1518.94 1517.87 1518.57 1533.04 1518.71 1546.9ZM659.253 1932.27C674.103 1937.56 691.912 1947.47 708.023 1953.52C798.489 1987.52 895.971 2020.42 993.932 2006.85C1087.59 1993.89 1160.12 1933.59 1216.52 1861.76C1302.58 1752.16 1348.46 1587.61 1330.19 1449.3C1327.26 1439.06 1324.66 1422.6 1322.47 1411.6C1295.75 1277.01 1216.17 1162.61 1125.44 1062.75C1110.47 1046.28 1095.02 1028.78 1078.94 1013.51C1070.67 1047.3 1060.35 1074.37 1041.6 1103.72C1036.58 1116.17 1024.28 1135.94 1017.69 1148.18C1002.55 1176.29 986.637 1204.25 971.704 1232.5C917.285 1333.47 865.35 1435.76 815.946 1539.27C773.031 1627.73 734.369 1718.18 700.093 1810.32C689.783 1837.99 681.006 1866.11 671.656 1894.09C667.648 1906.09 664.186 1921.13 659.253 1932.27Z" fill="currentColor"/>
+<path d="M93.5821 901.486C99.2645 903.615 106.866 904.306 113.064 905.161C126.536 905.145 141.85 908.817 155.119 911.573C236.958 928.57 323.243 981.965 382.074 1041.41C475.738 1136.06 541.778 1271.69 584.886 1396.96C592.712 1419.69 598.852 1444.28 605.514 1467.39C607.9 1475.67 611.403 1494.48 613.957 1501.01C616.602 1512.72 620.542 1543.71 626.238 1551.15C606.144 1601.47 586.913 1648.06 572.226 1700.69C566.506 1721.2 563.159 1740.7 558.119 1760.56C552.421 1740.54 540.91 1708.68 533.93 1688.4C522.83 1655.69 511.281 1623.2 499.433 1590.76C486.518 1555.38 474.178 1514.75 459.076 1480.64C401.615 1334.78 317.535 1179.45 178.915 1096.33C159.634 1084.77 138.053 1076.4 117.049 1068.6C117.909 1067.49 117.639 1068.02 118.094 1066.84C122.056 1056.58 127.693 1046.82 134.047 1037.88C125.809 1034.63 112.351 1030.73 103.739 1028.54C97.5557 1027.43 90.3762 1025.3 84.7238 1027.43C83.975 1029 83.4443 1030.11 82.8047 1031.74C83.0862 999.457 86.164 964.367 89.3904 932.182C90.1472 924.632 91.6408 908.365 93.5821 901.486Z" fill="currentColor"/>
+<path d="M134.045 1037.88C166.916 1051.34 198.407 1067.89 226.633 1090.41C313.448 1159.68 377.111 1272.84 421.042 1373.02C430.946 1395.61 456.538 1458.88 459.074 1480.64C401.614 1334.78 317.533 1179.45 178.913 1096.33C159.632 1084.77 138.051 1076.4 117.047 1068.6C117.907 1067.49 117.638 1068.02 118.092 1066.84C122.055 1056.58 127.691 1046.82 134.045 1037.88Z" fill="currentColor"/>
+<path d="M613.953 1501.02C616.598 1512.72 620.538 1543.71 626.234 1551.16C606.14 1601.47 586.909 1648.06 572.222 1700.69C566.502 1721.2 563.155 1740.71 558.115 1760.56C552.417 1740.54 540.906 1708.68 533.926 1688.4C554.741 1615.07 574.607 1566.07 613.953 1501.02Z" fill="currentColor"/>
+<path d="M93.5821 901.486C99.2645 903.615 106.866 904.306 113.064 905.161C109.475 940.906 104.009 992.702 103.739 1028.54C97.5557 1027.43 90.3762 1025.3 84.7238 1027.43C83.975 1029 83.4443 1030.11 82.8047 1031.74C83.0862 999.457 86.164 964.367 89.3904 932.182C90.1472 924.632 91.6408 908.365 93.5821 901.486Z" fill="currentColor"/>
+<path d="M664.66 441.229L666.199 435.562C667.899 442.297 668.817 448.84 670.467 455.25C679.635 491.984 693.552 527.367 711.868 560.505C750.651 631.68 808.812 693.101 865.081 750.525C1029.08 917.896 1235.03 1075.27 1305.56 1308.54C1317.11 1346.77 1333.21 1410.3 1330.2 1449.3C1327.27 1439.06 1324.67 1422.6 1322.47 1411.6C1295.76 1277.01 1216.17 1162.61 1125.45 1062.75C1110.47 1046.28 1095.02 1028.78 1078.94 1013.51C1078.27 1011.73 1076.86 1010.74 1075.4 1009.28L1074.58 1011.03C1071.37 1015.96 1059.63 1033.29 1058.71 1037.24C1047.91 1029.43 1030.77 1013.3 1020.41 1003.99C995.382 981.688 970.708 958.995 946.392 935.923C951.956 926.489 957.826 917.137 963.171 907.593L966.824 902.491C954.987 891.369 943.431 879.82 931.902 868.374C810.872 748.208 667.131 625.415 664.66 441.229Z" fill="currentColor"/>
+<path d="M966.819 902.49C990.399 924.132 1015.13 949.497 1038.13 972.027C1046.39 980.222 1067.86 1002.95 1075.39 1009.28L1074.57 1011.03C1071.37 1015.96 1059.62 1033.29 1058.7 1037.24C1047.91 1029.43 1030.76 1013.3 1020.4 1003.99C995.377 981.687 970.703 958.995 946.387 935.922C951.951 926.488 957.821 917.136 963.166 907.592L966.819 902.49Z" fill="currentColor"/>
+<path d="M966.821 902.49C990.401 924.132 1015.13 949.497 1038.13 972.027L1035.51 973.607C1018.49 957.483 1001.23 941.616 983.741 926.012C978.795 921.519 967.917 910.584 963.168 907.592L966.821 902.49Z" fill="currentColor"/>
+<path d="M1038.12 972.025C1046.39 980.22 1067.85 1002.95 1075.39 1009.27L1074.57 1011.03C1069.66 1009.53 1040.9 979.244 1035.5 973.605L1038.12 972.025Z" fill="currentColor"/>
+<path d="M807.667 376.554L806.81 376.344C803.84 371.714 803.156 352.319 802.742 345.528C794.363 208.146 885.108 90.9525 1027.12 84.5889C1078.38 81.9332 1128.55 99.9546 1166.4 134.612C1200.33 165.942 1234.15 227.476 1235.88 273.282C1237.98 289.248 1240.11 324.732 1235.6 339.424C1232.96 330.467 1230.63 318.444 1228.29 308.977C1217.43 279.374 1206.22 256.763 1183.84 234.366C1078.34 128.866 885.851 167.69 827.053 304.169C815.901 330.056 812.004 349.454 807.667 376.554Z" fill="currentColor"/>
+<path d="M1235.89 273.285C1237.99 289.25 1240.12 324.734 1235.6 339.427C1232.97 330.469 1230.64 318.446 1228.3 308.979L1228.99 307.969C1230.46 308.49 1229.7 308.304 1231.28 308.516C1232.97 297.746 1233.3 281.913 1235.89 273.285Z" fill="currentColor"/>
+<path d="M1075.39 1009.28C1076.86 1010.74 1078.26 1011.73 1078.94 1013.51C1070.67 1047.3 1060.35 1074.37 1041.6 1103.72C1036.58 1116.17 1024.28 1135.95 1017.69 1148.18C1002.55 1176.29 986.635 1204.25 971.702 1232.5C917.283 1333.47 865.348 1435.76 815.944 1539.27C773.029 1627.73 734.367 1718.18 700.091 1810.32C689.78 1837.99 681.004 1866.11 671.654 1894.09C667.646 1906.09 664.184 1921.13 659.251 1932.27C655.014 1930.63 646.496 1926.01 642.113 1923.78C650.087 1902.74 658.62 1867.53 666.104 1844.14C681.326 1798.01 698.005 1752.36 716.115 1707.29C760.793 1595.43 812.899 1490.6 868.288 1384.05C903.783 1315.91 940.114 1248.21 977.273 1180.96L1030.85 1085.49C1036.7 1075.2 1049 1050.83 1056.16 1042.07L1058.7 1037.24C1059.62 1033.29 1071.37 1015.96 1074.57 1011.03L1075.39 1009.28Z" fill="currentColor"/>
+<path d="M1075.4 1009.28C1076.86 1010.74 1078.26 1011.73 1078.94 1013.51C1070.68 1047.3 1060.35 1074.37 1041.6 1103.72C1034.46 1092.45 1063.6 1051.73 1064.53 1040.77L1063.3 1039.65C1060.73 1040.76 1058.94 1041.46 1056.16 1042.07L1058.7 1037.24C1059.63 1033.29 1071.37 1015.96 1074.58 1011.03L1075.4 1009.28Z" fill="currentColor"/>
+<path d="M1163.51 2015.95C1173.83 2010.74 1185.91 2006.63 1196.64 2001.94C1232.55 1986.39 1264.01 1964.92 1294.8 1941.04C1402.51 1857.63 1477.41 1737.04 1506.28 1604.07C1509.27 1590.32 1513.72 1558.43 1518.71 1546.9C1520.38 1584.33 1515.97 1616.37 1509.06 1652.13C1487.56 1763.27 1438.25 1869.49 1352.67 1945.69C1345.49 1952.09 1317.09 1974.22 1314.11 1979.77C1311.55 1981.63 1298.19 1985.37 1294.58 1986.46C1252.64 1998.99 1207.03 2010.55 1163.51 2015.95Z" fill="currentColor"/>
+<path d="M1290.9 706.423C1293.43 702.834 1293.18 702.309 1293.19 697.678C1296.72 706.093 1308.05 725.744 1313.31 733.618C1304.31 749.886 1296.74 767.073 1288.27 783.634C1280.31 799.193 1271.56 814.481 1262.96 829.694C1312.07 903.987 1368.78 968.726 1424.53 1038.27C1509.92 1144.77 1593.4 1262.15 1631.01 1395.14C1639.53 1425.31 1647.97 1458.62 1647.63 1489.87C1603.16 1245.84 1428.64 1078.67 1287.4 887.878C1278.01 875.191 1264.78 855.505 1258.02 841.347C1259.27 837.924 1253.68 830.256 1251.92 826.393C1246.99 815.585 1241.06 804.515 1238.39 792.88C1244.51 781.743 1251.77 771.273 1260.06 761.64L1262.09 761.77C1270.89 741.4 1281.38 725.954 1290.9 706.423Z" fill="currentColor"/>
+<path d="M1290.9 706.423C1293.43 702.834 1293.18 702.309 1293.19 697.678C1296.72 706.093 1308.05 725.744 1313.31 733.618C1304.31 749.886 1296.74 767.073 1288.27 783.634C1280.31 799.193 1271.56 814.481 1262.95 829.694C1258.55 824.639 1251.26 812.812 1247.87 806.838C1239.5 792.092 1257.58 775.87 1262.09 761.77C1270.89 741.4 1281.38 725.954 1290.9 706.423Z" fill="currentColor"/>
+<path d="M1366.68 488.211C1366.81 496.813 1363.24 511.771 1361.29 520.592C1347.38 583.755 1323.14 640.782 1293.19 697.677C1293.18 702.309 1293.44 702.834 1290.91 706.423C1281.38 725.954 1270.9 741.4 1262.1 761.77L1260.06 761.64C1251.78 771.273 1244.52 781.743 1238.39 792.88C1241.06 804.515 1246.99 815.585 1251.92 826.393C1253.68 830.255 1259.27 837.924 1258.02 841.347C1248.73 826.878 1241.04 807.538 1235.15 791.372C1222.56 807.705 1211.59 829.325 1198.61 845.979C1194.42 842.938 1187.29 835.322 1184.01 831.278C1184.28 825.363 1192.78 814.279 1196.49 808.836L1196.53 808.041C1209.91 791.297 1224.23 765.67 1236.05 747.313C1281.91 676.121 1325.48 603.041 1353.73 522.828C1357.52 512.07 1360.95 497.679 1366.68 488.211Z" fill="currentColor"/>
+<path d="M1235.14 791.375C1235.74 789.41 1287.98 706.764 1288.76 705.994L1290.91 706.426C1281.38 725.958 1270.9 741.403 1262.1 761.773L1260.06 761.643C1251.78 771.277 1244.52 781.746 1238.39 792.883C1241.06 804.518 1246.99 815.588 1251.92 826.397C1253.68 830.259 1259.27 837.927 1258.02 841.35C1248.72 826.882 1241.04 807.541 1235.14 791.375Z" fill="currentColor"/>
+<path d="M1196.49 808.836C1200.42 814.716 1188.23 829.201 1184.01 831.278C1184.28 825.363 1192.78 814.279 1196.49 808.836Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1184.01 831.28C1184.14 828.296 1186.37 823.998 1189.02 819.772L1074.76 710.01C1072.51 713.451 1070.1 716.649 1067.76 718.686C1070.94 723.026 1081.95 733.226 1088.99 739.751C1090.65 741.294 1092.09 742.631 1093.16 743.637C1108.48 758.108 1123.71 772.675 1138.85 787.338C1141.44 789.858 1145.58 794.105 1150.36 799.008C1162.29 811.236 1178.18 827.539 1184.01 831.28Z" fill="currentColor"/>
+<path d="M1773.96 1554.95C1774.34 1579.87 1772.44 1604.76 1768.29 1629.33C1767.53 1633.67 1764.46 1646.06 1764.16 1649.81C1763.54 1657.87 1751.64 1691.82 1753.46 1696.22C1750.07 1704.98 1709.6 1745.11 1701.52 1753.1C1728.16 1709.72 1748.14 1662.58 1760.78 1613.27C1763.36 1603.06 1771.34 1560.25 1773.96 1554.95Z" fill="currentColor"/>
+<path d="M82.8059 1031.74C83.4456 1030.11 83.9763 1029 84.725 1027.43C90.3775 1025.3 97.5569 1027.43 103.741 1028.54C112.352 1030.73 125.81 1034.63 134.048 1037.88C127.694 1046.82 122.058 1056.58 118.095 1066.84C117.641 1068.02 117.91 1067.49 117.05 1068.6C107.708 1065.93 92.6009 1061.4 83.3154 1061.48C82.2433 1056.7 82.7269 1037.59 82.8059 1031.74Z" fill="currentColor"/>
+</symbol>
+</svg>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<section class="slide active">
+  <div class="stage"><div class="surface s-dark fig" style="background-image:url('figures/hero.png')">
+    <div class="eyebrow-row anim"><span class="lockup-mark"><svg viewBox="0 0 2076 2097" aria-hidden="true" style="width:30px;height:30px;color:#fff"><use href="#vss-mark"/></svg></span><span class="kicker">Virtual Sjögren's Summit 2026 · All Access Pass Bonus</span></div>
+    <div class="spacer"></div>
+    <h1 class="title anim d1">The 2026 Sjögren's<br>Treatments &amp; Trials Map</h1>
+    <p class="lead anim d2" style="margin-top:22px">A guided tour of where the field actually stands — what's borrowed, what's being built, and where the hope is real.</p>
+    <div class="spacer"></div>
+    <div class="anim d3" style="display:flex;align-items:center;gap:16px">
+      <div class="lockup-stacked" style="width:118px;flex:0 0 auto" id="title-lockup-slot"></div>
+      <div style="border-left:1px solid rgba(214,188,250,.3);padding-left:16px">
+        <div style="font-weight:600;font-size:17px;color:#fff">Dr. Kara Wada, MD</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.6)">Allergy · Immunology · Lifestyle Medicine — and a Sjögren's patient</div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 2 — SPEAKER INTRO + WHY THIS EXISTS ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-soft">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#715293" stroke-width="1" opacity="0.06"><path d="M-50,280 C240,190 430,370 660,310 C900,252 1020,430 1330,360"/><path d="M-50,480 C260,390 470,570 700,510 C940,452 1060,630 1330,550"/></g></svg>
+    <div class="eyebrow-row"><span class="kicker">Your guide for the next half hour</span><span class="rule"></span></div>
+    <div class="grid2" style="margin-top:14px;align-items:center">
+      <div>
+        <h2 class="head" style="margin-bottom:18px;max-width:20ch">I'm Dr. Kara Wada, and I read this map from both sides of the exam table.</h2>
+        <p class="body" style="font-size:17px">I'm a board-certified allergist and immunologist, trained in lifestyle medicine. I also live with Sjögren's. So I built this map the way I wish someone had drawn it for me: the whole treatment landscape in plain language, honest about what we know and what we're still learning.</p>
+      </div>
+      <div class="flex-col" style="gap:14px">
+        <div class="card" style="border-left:4px solid var(--accent);padding:16px 20px"><h4 style="font-size:15px">Newly diagnosed</h4><p>You're arriving at a genuinely hopeful moment in this disease.</p></div>
+        <div class="card" style="border-left:4px solid var(--purple-light);padding:16px 20px"><h4 style="font-size:15px">Living with it for years</h4><p>The map has changed since your diagnosis. Let me show you how.</p></div>
+        <div class="card" style="border-left:4px solid var(--lavender);padding:16px 20px"><h4 style="font-size:15px">Supporting someone you love</h4><p>Here's how to help them read this landscape with you.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">02</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 3 — EDUCATION ONLY ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light center">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#715293" stroke-width="1" opacity="0.06"><path d="M-50,300 C240,210 430,390 660,330 C900,272 1020,450 1330,380"/><path d="M-50,450 C260,360 470,540 700,480 C940,422 1060,600 1330,520"/></g></svg>
+    <div style="max-width:64ch;margin:0 auto;text-align:center">
+      <div class="eyebrow-row" style="justify-content:center"><span class="rule"></span><span class="kicker">Before we open the map</span><span class="rule"></span></div>
+      <h2 class="head" style="margin-bottom:24px">This hour is education, not medical advice.</h2>
+      <p class="lead" style="margin:0 auto">Nothing here tells you to start, stop, or change a single treatment. Sjögren's looks different in every body in this room. <strong>Every decision that comes out of today belongs with your own care team</strong> — the clinicians who know your story.</p>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">02</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 3 — HONEST + HOPEFUL ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-soft">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#715293" stroke-width="1" opacity="0.07"><path d="M-50,260 C240,170 430,350 660,290 C900,232 1020,410 1330,340"/><path d="M-50,470 C260,380 470,560 700,500 C940,442 1060,620 1330,540"/></g></svg>
+    <div class="eyebrow-row"><span class="kicker">The honest + the hopeful</span><span class="rule"></span></div>
+    <h2 class="head" style="max-width:20ch">Two true things, held in the same breath.</h2>
+    <div class="grid2" style="margin-top:38px;align-items:stretch">
+      <div class="card" style="border-top:4px solid var(--accent)">
+        <h4>The honest part</h4>
+        <p style="font-size:16px;line-height:1.55">As of 2026, there is still <strong>no FDA-approved therapy</strong> for the underlying immune piece of Sjögren's — the misbehaving immune system itself. You've been told the field was stuck. You weren't imagining it.</p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--lavender)">
+        <h4>The hopeful part</h4>
+        <p style="font-size:16px;line-height:1.55">That sentence is finally changing. For the <strong>first time</strong>, a treatment has reported positive results in a large, late-stage trial — and a whole pipeline is moving behind it. The map is filling in.</p>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">03</span></div>
+  </div></div>
+</section>
+
+<!-- ============ DIVIDER — How to read this map (chapter open) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-plum center">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1" opacity="0.07"><path d="M-50,300 C240,210 430,390 660,330 C900,272 1020,450 1330,380"/><path d="M-50,500 C260,410 470,580 700,520 C940,462 1060,630 1330,560"/></g></svg>
+    <div style="max-width:58ch;margin:0 auto;text-align:center">
+      <div class="secnum" style="justify-content:center;margin-bottom:20px"><span class="dot"></span>First · How to read this map</div>
+      <h2 class="head" style="font-size:52px;line-height:1.12">How to take this in without drowning.</h2>
+      <p class="lead" style="margin:20px auto 0">A few orienting ideas first, so everything that follows clicks into place.</p>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">05</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE — Neighborhoods, not molecules ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="eyebrow-row"><span class="kicker">Neighborhoods, not molecules</span><span class="rule"></span></div>
+    <h2 class="head" style="max-width:24ch">You only need the neighborhoods, not every molecule.</h2>
+    <p class="lead" style="margin-top:16px;margin-bottom:30px">No quiz. No memorizing drug names. If one or two things sound like <em>your</em> picture, write the name down and bring it to your team. Skim the rest.</p>
+    <div class="cards" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card"><h4><span>01</span> Get the shape</h4><p>Notice the big strategies for calming an overactive immune system. The logic matters more than the names.</p></div>
+      <div class="card"><h4><span>02</span> Catch what's yours</h4><p>When something matches your story, flag it. That's the right use of this hour.</p></div>
+      <div class="card"><h4><span>03</span> Skim the rest</h4><p>This is a reference to return to, not a test. The parts that aren't you can wait.</p></div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">04</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 5 — TWO ORIENTING IDEAS (neighborhoods map) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="eyebrow-row"><span class="kicker">Two ways to orient on the map</span><span class="rule"></span></div>
+    <h2 class="head" style="margin-bottom:22px">Every treatment has a target, and a level of proof.</h2>
+    <div class="nb" style="margin-top:4px">
+      <svg class="diagram" viewBox="0 0 1130 384" role="img" aria-label="Map of treatments organized by symptom-directed versus disease-directed, and by approved, borrowed, or investigational status">
+        <!-- two horizontal bands -->
+        <rect x="0" y="0" width="1130" height="192" fill="#f3edff"/>
+        <rect x="0" y="192" width="1130" height="192" fill="#ffffff"/>
+        <line x1="0" y1="192" x2="1130" y2="192" stroke="#e3def0" stroke-width="1.5"/>
+        <!-- vertical status columns -->
+        <line x1="377" y1="0" x2="377" y2="384" stroke="#e3def0" stroke-width="1" stroke-dasharray="4 5"/>
+        <line x1="754" y1="0" x2="754" y2="384" stroke="#e3def0" stroke-width="1" stroke-dasharray="4 5"/>
+        <!-- column headers -->
+        <text x="188" y="26" text-anchor="middle" class="dsub" font-weight="600" fill="#757bbd" letter-spacing="1">APPROVED · IN USE</text>
+        <text x="565" y="26" text-anchor="middle" class="dsub" font-weight="600" fill="#757bbd" letter-spacing="1">BORROWED · OFF-LABEL</text>
+        <text x="942" y="26" text-anchor="middle" class="dsub" font-weight="600" fill="#757bbd" letter-spacing="1">INVESTIGATIONAL · IN TRIALS</text>
+        <!-- row labels -->
+        <text x="22" y="92" class="dlabel" font-size="14">Symptom-directed</text>
+        <text x="22" y="110" class="dsub">comfort &amp; function, used now</text>
+        <text x="22" y="232" class="dlabel" font-size="14">Disease-directed</text>
+        <text x="22" y="250" class="dsub">the underlying immune disease</text>
+        <!-- chips: symptom row -->
+        <g font-family="Montserrat" font-size="12.5" font-weight="600">
+          <rect x="60" y="150" rx="8" width="230" height="30" fill="#fff" stroke="#d6bcfa"/><text x="175" y="170" text-anchor="middle" fill="#4b3762">Tears · saliva · pacing · sleep</text>
+          <rect x="430" y="150" rx="8" width="180" height="30" fill="#fff" stroke="#d6bcfa"/><text x="520" y="170" text-anchor="middle" fill="#4b3762">Pilocarpine · pain relief</text>
+          <rect x="820" y="150" rx="8" width="170" height="30" fill="#f3edff" stroke="#b89fe0"/><text x="905" y="170" text-anchor="middle" fill="#715293">Tryptyr (new eye drop)</text>
+        </g>
+        <!-- chips: disease row -->
+        <g font-family="Montserrat" font-size="12.5" font-weight="600">
+          <rect x="60" y="262" rx="8" width="250" height="30" fill="#eee9f7" stroke="#cdbde8"/><text x="185" y="282" text-anchor="middle" fill="#8a8a8a">— none yet —</text>
+          <rect x="410" y="262" rx="8" width="300" height="30" fill="#fff" stroke="#d6bcfa"/><text x="560" y="282" text-anchor="middle" fill="#4b3762">HCQ · MTX · rituximab · belimumab</text>
+          <rect x="790" y="248" rx="8" width="280" height="30" fill="#4b3762"/><text x="930" y="268" text-anchor="middle" fill="#fff">ianalumab · nipocalimab · …</text>
+          <rect x="790" y="288" rx="8" width="280" height="26" fill="#f3edff" stroke="#b89fe0"/><text x="930" y="305" text-anchor="middle" fill="#715293" font-size="11.5">the new targeted strategies →</text>
+        </g>
+      </svg>
+    </div>
+    <p class="body" style="margin-top:18px;text-align:center">The whole story of 2026 is the bottom-right corner filling in, with one treatment crossing into late-stage proof.</p>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">05</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 6 — KEEP ONE WORD: B CELLS ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-plum center">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1" opacity="0.08"><circle cx="980" cy="200" r="180"/><circle cx="980" cy="200" r="120"/><circle cx="980" cy="200" r="60"/></g></svg>
+    <div class="grid2">
+      <div>
+        <div class="eyebrow-row"><span class="kicker">One word to keep in mind</span></div>
+        <h2 class="head" style="font-size:52px;margin-bottom:20px">B cells.</h2>
+        <p class="lead">In Sjögren's, these immune cells can make antibodies that mistakenly target your own tissue. <strong>Most of the newest treatments are different ways of quieting them down</strong> — calming them, clearing them, or cutting off the signals that keep them overactive.</p>
+        <p class="body" style="margin-top:18px;color:rgba(255,255,255,.62)">Keep that one picture in your head and most of today will click.</p>
+      </div>
+      <div class="figframe"><img class="figimg" src="figures/fig-bcell-realistic-v2.png" alt="A B cell with a visible nucleus and surface B-cell receptors, releasing Y-shaped antibodies that drift outward toward clusters of healthy gland tissue."></div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">06</span></div>
+  </div></div>
+</section>
+
+<!-- ============ AGENDA — THE PATH (the map of the map) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-soft">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#715293" stroke-width="1" opacity="0.06"><path d="M-50,300 C240,210 430,390 660,330 C900,272 1020,450 1330,380"/><path d="M-50,500 C260,410 470,580 700,520 C940,462 1060,630 1330,560"/></g></svg>
+    <div class="eyebrow-row"><span class="kicker">Our path</span><span class="rule"></span></div>
+    <h2 class="head" style="margin-bottom:30px">Where we're headed in the next half hour.</h2>
+    <div class="cards" style="grid-template-columns:repeat(4,1fr);gap:16px">
+      <div class="card"><h4><span style="color:var(--purple-light)">01</span> Read the map</h4><p>The few big ideas that make everything else click into place.</p></div>
+      <div class="card"><h4><span style="color:var(--purple-light)">02</span> Today's toolbox</h4><p>What we reach for now, mostly borrowed from related diseases.</p></div>
+      <div class="card"><h4><span style="color:var(--purple-light)">03</span> The new strategies</h4><p>Five targeted approaches, and the one that just crossed the line.</p></div>
+      <div class="card"><h4><span style="color:var(--purple-light)">04</span> Living well today</h4><p>Relief you can use now, and how to stay current without drowning.</p></div>
+    </div>
+    <p class="body" style="margin-top:26px;max-width:70ch">No need to hold all of it. We'll move through one neighborhood at a time, and you can return to any of it later.</p>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">09</span></div>
+  </div></div>
+</section>
+
+<!-- ============ DIVIDER — Section 1 · What's on the shelf today (chapter open) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-plum center">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1" opacity="0.07"><path d="M-50,300 C240,210 430,390 660,330 C900,272 1020,450 1330,380"/><path d="M-50,500 C260,410 470,580 700,520 C940,462 1060,630 1330,560"/></g></svg>
+    <div style="max-width:58ch;margin:0 auto;text-align:center">
+      <div class="secnum" style="justify-content:center;margin-bottom:20px"><span class="dot"></span>Section 1 · Today's toolbox</div>
+      <h2 class="head" style="font-size:52px;line-height:1.12">What's on the shelf today.</h2>
+      <p class="lead" style="margin:20px auto 0">The medications your rheumatologist might already reach for — and the honest state of the evidence behind them.</p>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">10</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 7 — SECTION 1: OFF-LABEL TOOLBOX ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Section 1 · Today's toolbox</div>
+    <h2 class="head" style="margin:14px 0 8px;max-width:24ch">Most of what's on the shelf today is borrowed.</h2>
+    <p class="body" style="margin-bottom:26px;max-width:70ch">These are used off-label, proven first in cousins of this disease like lupus, because the big definitive Sjögren's studies hadn't been done. Not a failure — the state of the science.</p>
+    <div class="cards" style="grid-template-columns:repeat(4,1fr);gap:14px">
+      <div class="card" style="padding:18px"><h4 style="font-size:15px">Hydroxychloroquine</h4><p style="font-size:13px">Quiets an early immune "alarm." Common for joints, rashes, fatigue.</p></div>
+      <div class="card" style="padding:18px"><h4 style="font-size:15px">MTX · AZA · MMF</h4><p style="font-size:13px">Calm the immune system more broadly. Steroid-sparing for organ disease.</p></div>
+      <div class="card" style="padding:18px"><h4 style="font-size:15px">Corticosteroids</h4><p style="font-size:13px">The fire extinguisher — fast for flares. Lowest dose, shortest time.</p></div>
+      <div class="card" style="padding:18px"><h4 style="font-size:15px">Cyclophosphamide</h4><p style="font-size:13px">Powerful, held in reserve for the most serious, organ-threatening cases.</p></div>
+      <div class="card" style="padding:18px;grid-column:span 2"><h4 style="font-size:15px">Rituximab</h4><p style="font-size:13px">Clears a population of B cells. Mixed in trials — most useful for the systemic side (vasculitis, gland swelling).</p></div>
+      <div class="card" style="padding:18px;grid-column:span 2"><h4 style="font-size:15px">Belimumab</h4><p style="font-size:13px">Cuts off a B-cell survival signal (BAFF). FDA-approved for lupus; explored in Sjögren's, often paired with rituximab.</p></div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">07</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 8 — HONEST HEADLINE ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-soft center">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div style="max-width:62ch">
+      <div class="eyebrow-row"><span class="kicker">The honest headline for the old toolbox</span></div>
+      <h2 class="head" style="font-size:46px;margin-bottom:22px">Small studies, mixed results, and few definitive trials.</h2>
+      <p class="lead">That's why so many of you have felt the field was stuck. It's a fair read of where things have been. <strong>But I don't think it's stuck anymore</strong> — let me show you why.</p>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">08</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 9 — SECTION 2: RESEARCHERS GOT SPECIFIC (drug-class map) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-dark">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#d6bcfa" stroke-width="1" opacity="0.08"><path d="M-50,300 C240,210 430,390 660,330 C900,272 1020,450 1330,380"/><path d="M-50,500 C260,410 470,580 700,520 C940,462 1060,630 1330,560"/></g></svg>
+    <div class="secnum"><span class="dot"></span>Section 2 · The new strategies</div>
+    <h2 class="head" style="margin:12px 0 6px;max-width:26ch">Researchers stopped shutting the whole system down and got specific.</h2>
+    <p class="body" style="margin-bottom:22px;max-width:74ch">Five strategies, each going after an exact signal or cell that drives Sjögren's — and leaving the rest of your immune system alone. Once you see the logic, the whole pipeline makes sense.</p>
+    <!-- drug-class -> mechanism overview -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:6px">
+      <div class="card" style="padding:18px 16px;text-align:center">
+        <svg width="40" height="40" viewBox="0 0 40 40" style="margin-bottom:8px" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#d6bcfa" stroke-width="2.2"/><circle cx="20" cy="20" r="4" fill="#d6bcfa"/></svg>
+        <h4 style="justify-content:center;font-size:14px">A smarter pill</h4><p style="font-size:12.5px">Quiet one signal — <strong>TYK2</strong></p></div>
+      <div class="card" style="padding:18px 16px;text-align:center">
+        <svg width="40" height="40" viewBox="0 0 40 40" style="margin-bottom:8px" aria-hidden="true"><path d="M8 14h24M8 20h24M8 26h24" stroke="#d6bcfa" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <h4 style="justify-content:center;font-size:14px">Clear antibodies</h4><p style="font-size:12.5px">Switch off recycling — <strong>FcRn</strong></p></div>
+      <div class="card" style="padding:18px 16px;text-align:center">
+        <svg width="40" height="40" viewBox="0 0 40 40" style="margin-bottom:8px" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#d6bcfa" opacity=".25"/><circle cx="20" cy="20" r="6" fill="#d6bcfa"/></svg>
+        <h4 style="justify-content:center;font-size:14px">Go after B cells</h4><p style="font-size:12.5px">Block survival — <strong>BAFF</strong></p></div>
+      <div class="card" style="padding:18px 16px;text-align:center">
+        <svg width="40" height="40" viewBox="0 0 40 40" style="margin-bottom:8px" aria-hidden="true"><path d="M10 22c0-4 16-4 16 0M14 18l-4 4 4 4M26 18l4 4-4 4" stroke="#d6bcfa" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h4 style="justify-content:center;font-size:14px">Block the handshake</h4><p style="font-size:12.5px">Interrupt — <strong>CD40/CD40L</strong></p></div>
+      <div class="card" style="padding:18px 16px;text-align:center">
+        <svg width="40" height="40" viewBox="0 0 40 40" style="margin-bottom:8px" aria-hidden="true"><circle cx="14" cy="20" r="6" fill="#d6bcfa"/><circle cx="26" cy="20" r="6" fill="none" stroke="#d6bcfa" stroke-width="2.2"/><path d="M19 20h2" stroke="#d6bcfa" stroke-width="2.2"/></svg>
+        <h4 style="justify-content:center;font-size:14px">The frontier</h4><p style="font-size:12.5px">Recruit T cells — <strong>engagers · CAR-T</strong></p></div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">09</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 10 — STRATEGY 1: TYK2 ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="grid2">
+      <div>
+        <div class="secnum"><span class="dot"></span>Strategy 1 · A smarter pill</div>
+        <h2 class="head" style="margin:14px 0 8px">Quiet just one signal.</h2>
+        <p class="body" style="margin-bottom:18px"><strong>Deucravacitinib</strong> (psoriasis brand: Sotyktu) targets a single signaling protein, <strong>TYK2</strong>, that sits at the crossroads of several overactive Sjögren's pathways. Older JAK-inhibitor pills turn down many signals at once; this one is selective — so it has avoided some of their safety concerns.</p>
+        <ul class="clean">
+          <li><span class="mk"></span>A pill, not an infusion — and highly targeted.</li>
+          <li><span class="mk"></span>In a phase 3 Sjögren's trial: <strong>POETYK SjS-1</strong>.</li>
+        </ul>
+      </div>
+      <div style="display:flex;justify-content:center">
+        <svg width="380" height="300" viewBox="0 0 380 300" role="img" aria-label="A selective pill dial that turns down one TYK2 signal while leaving other immune signals untouched">
+          <text x="190" y="24" text-anchor="middle" class="dsub" font-weight="600" letter-spacing="1">OLD PILLS vs. A SELECTIVE ONE</text>
+          <!-- old: many dials down -->
+          <g>
+            <text x="95" y="58" text-anchor="middle" class="dsub">broad JAK pill</text>
+            <g fill="#cdbde8"><circle cx="55" cy="90" r="13"/><circle cx="95" cy="90" r="13"/><circle cx="135" cy="90" r="13"/><circle cx="55" cy="128" r="13"/><circle cx="95" cy="128" r="13"/><circle cx="135" cy="128" r="13"/></g>
+            <text x="95" y="162" text-anchor="middle" class="dsub" font-size="10">many signals turned down</text>
+          </g>
+          <line x1="190" y1="70" x2="190" y2="160" stroke="#e3def0"/>
+          <!-- new: one dial down -->
+          <g>
+            <text x="285" y="58" text-anchor="middle" class="dsub">selective TYK2 pill</text>
+            <g fill="#eae4f6"><circle cx="245" cy="90" r="13"/><circle cx="285" cy="90" r="13"/><circle cx="325" cy="90" r="13"/><circle cx="245" cy="128" r="13"/><circle cx="325" cy="128" r="13"/></g>
+            <circle cx="285" cy="128" r="13" fill="#4b3762"/>
+            <text x="285" y="162" text-anchor="middle" class="dsub" font-size="10">one signal turned down</text>
+          </g>
+          <rect x="40" y="196" width="300" height="74" rx="12" fill="#f3edff"/>
+          <text x="190" y="224" text-anchor="middle" class="dlabel" fill="#715293">TYK2</text>
+          <text x="190" y="248" text-anchor="middle" class="dsub" font-size="11">the crossroads of several overactive</text>
+          <text x="190" y="263" text-anchor="middle" class="dsub" font-size="11">Sjögren's signals</text>
+        </svg>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">10</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 11 — STRATEGY 2: FcRn FILTER (recreated MOA diagram) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Strategy 2 · Clear harmful antibodies</div>
+    <h2 class="head" style="margin:12px 0 4px">A medicine that switches off antibody recycling.</h2>
+    <div class="grid2" style="margin-top:20px;gap:38px;align-items:center">
+      <div class="figframe"><img class="figimg" src="figures/fig-fcrn-recycling.png" alt="Two-panel diagram. Normal recycling: FcRn rescues antibodies and returns them to the blood. With an FcRn blocker: the rescue is switched off so harmful antibodies break down and fall away."></div>
+      <div>
+        <p class="body" style="margin-bottom:18px;font-size:17.5px">Your body recycles antibodies to keep them alive longer. In Sjögren's, some are self-targeting. <strong>Switch off the recycling and the harmful ones clear faster</strong> — like plasma exchange, in a medicine.</p>
+        <div class="cards" style="gap:12px">
+          <div class="card" style="padding:16px 18px;display:flex;justify-content:space-between;align-items:center">
+            <div><h4 style="font-size:15px;margin:0">Nipocalimab</h4><p style="font-size:12.5px">DAHLIAS phase 2 met its goal · highest-antibody patients responded most</p></div>
+            <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><span class="ptag p3win">Breakthrough → Ph 3</span></div>
+          </div>
+          <div class="card" style="padding:16px 18px;display:flex;justify-content:space-between;align-items:center">
+            <div><h4 style="font-size:15px;margin:0">Efgartigimod</h4><p style="font-size:12.5px">Positive phase 2 proof-of-concept</p></div>
+            <span class="ptag p3">Recruiting Ph 3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">11</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 12 — STRATEGY 3: BAFF / ianalumab (recreated MOA + milestone) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-dark">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#d6bcfa" stroke-width="1" opacity="0.08"><path d="M-50,250 C240,160 430,340 660,280 C900,222 1020,400 1330,330"/><path d="M-50,520 C260,430 470,600 700,540 C940,482 1060,650 1330,580"/></g></svg>
+    <div class="secnum"><span class="dot"></span>Strategy 3 · Go after the B cells</div>
+    <div class="grid2" style="margin-top:14px;align-items:center">
+      <div>
+        <h2 class="head" style="margin-bottom:8px">Cut the survival signals B cells depend on.</h2>
+        <p class="body" style="margin-bottom:18px">B cells lean on signals called <strong>BAFF and APRIL</strong> to stay alive. <strong>Ianalumab</strong> blocks the BAFF receptor <em>and</em> tags those cells so the body's cleanup crew clears them out — so a BAFF surge can't bring them right back.</p>
+        <div style="background:rgba(214,188,250,.12);border:1px solid rgba(214,188,250,.35);border-radius:14px;padding:18px 22px">
+          <div class="kicker" style="margin-bottom:6px">The headline I've waited years to say</div>
+          <p style="font-size:18px;line-height:1.4;color:#fff;font-weight:500">Ianalumab is the <strong>first treatment to report positive phase 3 results</strong> in Sjögren's disease — the first one across that line.</p>
+        </div>
+        <p class="body" style="margin-top:14px;font-size:14.5px"><strong>Telitacicept</strong> casts a wider net over those survival signals — positive early study, phase 3 recruiting now.</p>
+      </div>
+      <div class="figframe"><img class="figimg" src="figures/fig-baff-april.png" alt="The BAFF and APRIL survival signals reaching the B cell through three receptors — BAFF-R, TACI, and BCMA. Ianalumab blocks BAFF-R; belimumab catches BAFF; telitacicept catches both BAFF and APRIL at TACI."></div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">12</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 13 — STRATEGY 4: CD40/CD40L HANDSHAKE ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Strategy 4 · Interrupt the immune "handshake"</div>
+    <h2 class="head" style="margin:12px 0 4px">When two cells shake hands, you can block it from either side.</h2>
+    <div class="grid2" style="margin-top:18px;gap:38px;align-items:center">
+      <div class="figframe"><img class="figimg" src="figures/fig-cd40-handshake.png" alt="Two immune cells shaking hands. The left cell holds CD40L (the key); the right cell holds CD40 (the dock). Dazodalibep grabs the key; iscalimab covers the dock."></div>
+      <div>
+        <p class="body" style="margin-bottom:16px">When these two cells connect, they ramp up immune activity — overactive right in the salivary glands. Both drugs had <strong>positive phase 2 trials</strong> and are moving toward phase 3.</p>
+        <div style="background:#f3edff;border-radius:14px;padding:18px 20px">
+          <div class="kicker" style="color:var(--purple-light);margin-bottom:6px">Why this one matters most</div>
+          <p style="font-size:15px;line-height:1.5;color:var(--ink)">Dazodalibep studied a <strong>high-symptom-burden group</strong> — most people living with Sjögren's, long left out of trials — and showed meaningful benefit there too. <em>You are finally being studied.</em></p>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">13</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 14 — STRATEGY 5: FRONTIER ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-dark fig" style="background-image:url('figures/frontier-horizon.png')">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Strategy 5 · The frontier</div>
+    <h2 class="head" style="margin:12px 0 6px;max-width:24ch">Cancer medicine taught us to recruit your own T cells.</h2>
+    <p class="body" style="color:rgba(255,255,255,.74);max-width:74ch;margin-bottom:26px">Early, exciting, and worth knowing about — so you can see that the ceiling on this field is rising. Bring curiosity, not urgency.</p>
+    <div class="grid2" style="align-items:stretch">
+      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(214,188,250,.28)">
+        <h4 style="color:var(--lavender)">T-cell engagers <span style="font-weight:400;color:rgba(255,255,255,.6)">· CLN-978</span></h4>
+        <p style="color:rgba(255,255,255,.74)">A tiny matchmaker: it grabs a problem B cell with one hand and one of your own T cells with the other, bringing them together so the T cell clears the B cell — even reaching cells hiding in tissue. First U.S. trial in Sjögren's began in 2025.</p>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(214,188,250,.28)">
+        <h4 style="color:var(--lavender)">CAR T-cell therapy</h4>
+        <p style="color:rgba(255,255,255,.74)">Dramatic results in lupus by deeply resetting the immune system. Powerful and intensive — and in Sjögren's, very early. A horizon to watch, not a destination to chase.</p>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">14</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 14b — CELLULAR THERAPIES (added) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-dark fig scrim-left" style="background-image:url('figures/cellular-repair.png')">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Cellular therapies</div>
+    <h2 class="head" style="margin:10px 0 6px;max-width:24ch">Living cells that repair, not just suppress.</h2>
+    <div class="grid2" style="align-items:center;gap:38px;margin-top:14px">
+      <div class="flex-col" style="gap:16px">
+        <div class="card solid">
+          <h4>Calm the attack</h4>
+          <p>Stem and mesenchymal cells quiet the immune attack from the inside — early studies point to a <strong>calming, rebalancing</strong> effect, not broad suppression.</p>
+        </div>
+        <div class="card solid">
+          <h4>Repair the glands</h4>
+          <p>A gland-repair approach aims to restore the salivary glands themselves — the one strategy targeting the <strong>structural damage</strong>, not only the immune signals.</p>
+        </div>
+      </div>
+      <div class="figframe"><img class="figimg" src="figures/fig-cellular-sources.png" alt="Cells from bone marrow, umbilical cord, peripheral blood, and adipose tissue are directed toward the salivary glands to calm the immune attack and repair the glands."></div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">15</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE — LOW-DOSE IL-2 (real data figure, dual-audience) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Low-dose IL-2</div>
+    <h2 class="head" style="margin:12px 0 16px">Low-dose IL-2 works with your biology, not against it.</h2>
+    <div class="grid2" style="align-items:center;gap:38px">
+      <div>
+        <p class="body" style="font-size:17px;line-height:1.6;margin-bottom:16px">Instead of shutting the immune system down, it gently strengthens the <strong>calming, regulatory side</strong> that's meant to keep the peace.</p>
+        <p class="body" style="font-size:17px;line-height:1.6">In a phase 2 study, people on it even had <strong>fewer infections</strong>, a sign of balance restored rather than defense blunted.</p>
+        <p style="font-size:12px;color:var(--ink-soft);margin-top:18px;font-style:italic">Data: immunological responses to low-dose IL-2 (regulatory T cells, CD25, IL-10), from the 2026 Map's primary sources.</p>
+      </div>
+      <div class="figframe" style="background:#000"><img class="figimg" src="figures/fig-il2-data.png" alt="Four data panels from a low-dose IL-2 trial: regulatory T cells rise during treatment versus placebo; CD25 and IL-10 measures support a rebalancing effect."></div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">20</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE — A WEB, NOT A SWITCH (what hasn't worked) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>A web, not a switch</div>
+    <h2 class="head" style="margin:12px 0 18px">Sjögren's runs on a web of signals, not a single switch.</h2>
+    <div class="grid2" style="align-items:center;gap:40px">
+      <div class="figframe"><img class="figimg" src="figures/fig-immune-web.png" alt="A web of overlapping immune signals — T-cell subsets, B cells, epithelium, interferon, IL-6 — all interconnected, so blocking one thread leaves the rest intact."></div>
+      <div>
+        <p class="body" style="font-size:17px;line-height:1.6;margin-bottom:16px">Blocking a single signal — <strong>IL-6, IL-17, TNF</strong> — has come up short in Sjögren's. Pull one thread, and the others compensate.</p>
+        <p class="body" style="font-size:17px;line-height:1.6">That's exactly why the field moved toward the smarter, <strong>upstream</strong> strategies you just saw. Even the dead ends moved us forward.</p>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">21</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 16 — TRIAL-PHASE TRAIL (signature recreated diagram) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-dark fig scrim-strong" style="background-image:url('figures/fig-trial-trail-v2.png')" role="img" aria-label="A climbing trail rising across two plateaus to a summit flag. Phase 2 plateau: iscalimab (TWINSS), low-dose IL-2, CLN-978. Phase 3 plateau: deucravacitinib (POETYK), nipocalimab (DAHLIAS), efgartigimod (recruiting), telitacicept (recruiting). At the summit, ianalumab — the first treatment to report positive phase 3 results in Sjögren's.">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>The trail · who's where in the trials</div>
+    <h2 class="head" style="margin:8px 0 6px;font-size:30px;max-width:30ch">One treatment has crossed the line, with a pipeline right behind it.</h2>
+    <p class="body" style="max-width:46ch;font-size:14.5px;color:rgba(255,255,255,.82)">Phase 2 asks "does it work?" Phase 3 is the large, definitive test. <strong>Ianalumab is the first to post positive phase 3 results in Sjögren's.</strong></p>
+    <!-- drug labels as two tidy phase groups in open zones (chips carry their own background = legible over the art) -->
+    <div class="fig-overlay" aria-hidden="true">
+      <!-- Phase 2 group (lower-left, near the first plateau) -->
+      <span class="ohead" style="left:14.5%;top:50%;transform:none">Phase 2 · early proof</span>
+      <span class="olabel" style="left:14.5%;top:58%;transform:translateY(-50%)">Iscalimab · TWINSS</span>
+      <span class="olabel" style="left:14.5%;top:66%;transform:translateY(-50%)">Low-dose IL-2</span>
+      <span class="olabel" style="left:14.5%;top:74%;transform:translateY(-50%)">CLN-978 · 1st US trial</span>
+      <!-- Phase 3 group (mid, near the second plateau) -->
+      <span class="ohead" style="left:44%;top:64%;transform:none">Phase 3 · the big test</span>
+      <span class="olabel" style="left:44%;top:72%;transform:translateY(-50%)">Deucravacitinib · POETYK</span>
+      <span class="olabel" style="left:44%;top:80%;transform:translateY(-50%)">Nipocalimab · DAHLIAS</span>
+      <span class="olabel" style="left:44%;top:88%;transform:translateY(-50%)">Efgartigimod · recruiting</span>
+      <span class="olabel" style="left:72%;top:88%;transform:translateY(-50%)">Telitacicept · recruiting</span>
+      <!-- the summit -->
+      <span class="olabel flag" style="left:80%;top:9%;transform:translate(-50%,-50%)">Ianalumab · first positive phase 3</span>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">16</span></div>
+  </div></div>
+</section>
+
+<!-- ============ DIVIDER — Section 3 · Living well today (chapter open) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-plum center">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1" opacity="0.07"><path d="M-50,300 C240,210 430,390 660,330 C900,272 1020,450 1330,380"/><path d="M-50,500 C260,410 470,580 700,520 C940,462 1060,630 1330,560"/></g></svg>
+    <div style="max-width:60ch;margin:0 auto;text-align:center">
+      <div class="secnum" style="justify-content:center;margin-bottom:20px"><span class="dot"></span>Section 3 · Living well today</div>
+      <h2 class="head" style="font-size:48px;line-height:1.14">The pace of the news doesn't set the pace of your relief.</h2>
+      <p class="lead" style="margin:20px auto 0">While the research keeps moving, here's what helps right now.</p>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">23</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 17 — SECTION 3: LIVING WELL — DRY EYES ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Section 3 · Living well today</div>
+    <h2 class="head" style="margin:12px 0 16px;max-width:26ch">Dry eyes — there's a real menu now.</h2>
+    <div class="cards" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card"><h4>The everyday foundation</h4><p>Preservative-free artificial tears; gels or ointments at night.</p></div>
+      <div class="card"><h4>Prescription drops</h4><p>Anti-inflammatory options your eye doctor might consider — Restasis, Cequa, Xiidra.</p></div>
+      <div class="card"><h4>Newer arrivals</h4><p><strong>Tryptyr</strong> supports the corneal nerves involved in making tears.</p></div>
+    </div>
+    <p class="body" style="margin-top:22px;max-width:72ch">If one drop hasn't worked for you, that does not mean you're out of options.</p>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">17</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 18 — DRY MOUTH + THE DRYNESS NOBODY MENTIONS ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-soft">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Living well today · dryness, everywhere</div>
+    <h2 class="head" style="margin:12px 0 22px">Dry mouth, and the dryness nobody mentions.</h2>
+    <div class="grid2" style="align-items:stretch">
+      <div class="card"><h4>Dry mouth</h4>
+        <ul class="clean" style="margin-top:4px">
+          <li><span class="mk"></span>Saliva substitutes and rinses coat and protect.</li>
+          <li><span class="mk"></span><strong>Pilocarpine</strong> and <strong>cevimeline</strong> prompt your glands to make more saliva.</li>
+          <li><span class="mk"></span>Sugar-free gum and lozenges help — and protecting your teeth protects your whole-body health.</li>
+        </ul>
+      </div>
+      <div class="card"><h4>The dryness nobody talks about</h4>
+        <p style="font-size:15px;line-height:1.55">Sinuses, skin, and intimate dryness all have good, simple tools — saline sprays, fragrance-free moisturizers, lubricants, or local treatments with the right specialist. <strong>I name these out loud because silence just adds isolation.</strong> You deserve comfort everywhere.</p>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">18</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 19 — FATIGUE + PAIN ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Living well today · fatigue &amp; pain</div>
+    <h2 class="head" style="margin:12px 0 8px;max-width:28ch">There's no approved fatigue drug yet, but this is still real medicine.</h2>
+    <p class="body" style="margin-bottom:24px;max-width:72ch">The foundational pieces are within reach, and they are not consolation prizes.</p>
+    <div class="cards" style="grid-template-columns:repeat(4,1fr);gap:14px">
+      <div class="card" style="text-align:center;padding:22px 16px"><h4 style="justify-content:center">Pacing</h4><p style="font-size:13.5px">Spend energy on purpose.</p></div>
+      <div class="card" style="text-align:center;padding:22px 16px"><h4 style="justify-content:center">Sleep</h4><p style="font-size:13.5px">Protect it like treatment.</p></div>
+      <div class="card" style="text-align:center;padding:22px 16px"><h4 style="justify-content:center">Movement</h4><p style="font-size:13.5px">Gentle, steady, yours.</p></div>
+      <div class="card" style="text-align:center;padding:22px 16px"><h4 style="justify-content:center">Nourishment</h4><p style="font-size:13.5px">Steady fuel for the body.</p></div>
+    </div>
+    <p class="body" style="margin-top:22px"><strong>For joint and muscle pain:</strong> from everyday anti-inflammatories to medications for nerve-type pain — always weighed against your kidneys and your whole picture.</p>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">19</span></div>
+  </div></div>
+</section>
+
+<!-- ============ DIVIDER — Section 4 · Stay current (chapter open) ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-plum center">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1" opacity="0.07"><path d="M-50,300 C240,210 430,390 660,330 C900,272 1020,450 1330,380"/><path d="M-50,500 C260,410 470,580 700,520 C940,462 1060,630 1330,560"/></g></svg>
+    <div style="max-width:58ch;margin:0 auto;text-align:center">
+      <div class="secnum" style="justify-content:center;margin-bottom:20px"><span class="dot"></span>Section 4 · Stay current</div>
+      <h2 class="head" style="font-size:52px;line-height:1.12">How to stay current without drowning.</h2>
+      <p class="lead" style="margin:20px auto 0">A sane way to keep up — without letting it run your nervous system.</p>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">27</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 20 — SECTION 4: STAY CURRENT ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div class="secnum"><span class="dot"></span>Section 4 · One trusted source</div>
+    <h2 class="head" style="margin:12px 0 22px">Curiosity is good fuel. Hyper-vigilance is exhausting.</h2>
+    <div class="grid2" style="align-items:stretch">
+      <div class="card"><h4>Pick one trusted source</h4>
+        <p style="font-size:15px;line-height:1.55">The <strong>Sjögren's Foundation</strong> translates research into plain language and keeps a clinical-trial finder. <strong>ClinicalTrials.gov</strong> lets you search by location and follow a single study.</p>
+      </div>
+      <div class="card"><h4>Watch for momentum signals</h4>
+        <p style="font-size:15px;line-height:1.55">Designations like <strong>Breakthrough Therapy</strong> and <strong>Fast Track</strong> are regulators flagging momentum. Check your source occasionally, not anxiously — and bring what you find to your rheumatologist.</p>
+      </div>
+    </div>
+    <p class="body" style="margin-top:22px;text-align:center;max-width:70ch;margin-left:auto;margin-right:auto">You don't have to track all of it, and you don't have to track it alone.</p>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">20</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 21 — A MAP, AND A DEEP BREATH ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-dark center fig scrim-strong" style="background-image:url('figures/emotional-payoff.png')">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div style="max-width:64ch;margin:0 auto;text-align:center">
+      <div class="eyebrow-row" style="justify-content:center"><span class="rule"></span><span class="kicker">A map, and a deep breath</span><span class="rule"></span></div>
+      <h2 class="head" style="font-size:48px;line-height:1.18;margin-bottom:24px">Your immune system isn't attacking you. It's protecting you the best way it knows how.</h2>
+      <p class="lead" style="margin:0 auto">Our job, together with science, is to help it find its balance again. After years of being told there wasn't much out there — <strong>there is more reason for real, science-backed hope than at any point in this disease's history.</strong></p>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">21</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 22 — YOUR NEXT STEP + GET THE MAP ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-plum">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <svg class="contours" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1" opacity="0.07"><path d="M-50,300 C240,210 430,390 660,330 C900,272 1020,450 1330,380"/><path d="M-50,500 C260,410 470,580 700,520 C940,462 1060,630 1330,560"/></g></svg>
+    <div class="grid2" style="align-items:center">
+      <div>
+        <div class="eyebrow-row"><span class="kicker">Your next step</span></div>
+        <h2 class="head" style="margin-bottom:18px">Take the part that felt like <em>your</em> picture.</h2>
+        <p class="lead">Write down the name. Bring it to your own care team — the people who know your full story and can tell you what's right for you. That partnership is where everything we talked about becomes <strong>your</strong> plan.</p>
+        <p class="body" style="margin-top:18px;color:rgba(255,255,255,.66)">The pace of the news doesn't have to set the pace of your worry. Take a breath. The map is getting better — and you are not walking it alone.</p>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(214,188,250,.3);text-align:center;padding:34px 30px">
+        <svg width="56" height="56" viewBox="0 0 24 24" style="margin:0 auto 14px" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="none" stroke="#d6bcfa" stroke-width="1.4"/><circle cx="12" cy="9" r="2.4" fill="#d6bcfa"/></svg>
+        <h3 class="sub" style="color:#fff;margin-bottom:8px">Get the 2026 Map</h3>
+        <p style="font-size:14.5px;color:rgba(255,255,255,.74);line-height:1.5;margin-bottom:20px">Every major medication and trial — what it is, what it targets, where it stands, and the questions to bring to your team. In plain English.</p>
+        <div style="display:inline-block;background:var(--lavender);color:var(--purple);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;padding:13px 30px;border-radius:999px">Download the Map</div>
+        <p style="font-size:11.5px;color:rgba(255,255,255,.5);margin-top:14px;line-height:1.45">Educational only — not individualized medical advice.</p>
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026</span></span><span class="pg">22</span></div>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 23 — DISCLAIMER ============ -->
+<section class="slide">
+  <div class="stage"><div class="surface s-light center">
+    <div class="cmark"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg></div>
+    <div style="max-width:74ch;margin:0 auto">
+      <div class="eyebrow-row"><span class="kicker">Educational disclaimer</span><span class="rule"></span></div>
+      <h3 class="sub" style="margin-bottom:18px">Please keep this with the session.</h3>
+      <div class="disc">
+        This presentation is for general education only. It is not individualized medical advice and is not a recommendation to start, stop, or change any treatment. Sjögren's differs in every person; the therapies, doses, and trials discussed may not be appropriate for any given individual. <strong>Every decision belongs with your own care team.</strong> Efficacy figures, trial names, and registry details are drawn from the 2026 Sjögren's Treatments &amp; Trials Map and its primary sources, current as of 2026.
+      </div>
+    </div>
+    <div class="foot"><span class="flock"><svg viewBox="0 0 2076 2097" aria-hidden="true"><use href="#vss-mark"/></svg><span class="wm">Virtual Sjögren's Summit 2026 · Dr. Kara Wada, MD</span></span><span class="pg">23</span></div>
+  </div></div>
+</section>
+
+</div>
+
+<!-- ============ NAV ============ -->
+<div class="nav" role="navigation" aria-label="Slide navigation">
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <span class="count" id="count">1 / 23</span>
+  <button id="next" aria-label="Next slide">›</button>
+</div>
+<div class="hint" aria-hidden="true">← → arrows · F fullscreen</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  // keep footer page numbers correct (re-number after any inserted slide; skip non-numeric like the title's)
+  slides.forEach(function(s,idx){ var p=s.querySelector('.pg'); if(p && /^\d+$/.test(p.textContent.trim())) p.textContent=(idx+1); });
+  var i = 0;
+  var progress = document.getElementById('progress');
+  var count = document.getElementById('count');
+
+  // Fit each 1280x720 stage into the viewport (16:9 letterbox)
+  function fit(){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var scale = Math.min(vw/1280, vh/720);
+    document.querySelectorAll('.stage').forEach(function(st){
+      st.style.setProperty('--scale', scale);
+    });
+  }
+
+  function show(n){
+    i = Math.max(0, Math.min(total-1, n));
+    slides.forEach(function(s,idx){ s.classList.toggle('active', idx===i); });
+    count.textContent = (i+1)+' / '+total;
+    progress.style.width = ((i+1)/total*100)+'%';
+    if(history.replaceState) history.replaceState(null,'','#'+(i+1));
+  }
+  function nextS(){ show(i+1); }
+  function prevS(){ show(i-1); }
+
+  document.getElementById('next').addEventListener('click', nextS);
+  document.getElementById('prev').addEventListener('click', prevS);
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); nextS(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prevS(); }
+    else if(e.key==='Home'){ show(0); }
+    else if(e.key==='End'){ show(total-1); }
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
+  });
+  // touch
+  var x0=null;
+  document.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50){ dx<0?nextS():prevS(); } x0=null; },{passive:true});
+
+  window.addEventListener('resize', fit);
+  // deep-link
+  var start = parseInt((location.hash||'').replace('#',''),10);
+  fit();
+  show(isNaN(start)?0:start-1);
+})();
+</script>
+</body>
+</html>
